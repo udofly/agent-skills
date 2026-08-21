@@ -105,7 +105,7 @@ skill-lingchuan 只保存在本机，不推送到公开 origin。公开 Fork 只
   devops-workflow
   lc-checkpoint
   lc-doc-sync
-  lc-skill-sync
+  lc-skill-sync-weiran
 ~~~
 
 后台页面和 kr36-ui 规范统一使用 fe-backend-page、fe-kr36-ui-guide，不保留对应的 lc-* 重复副本。
@@ -203,7 +203,7 @@ Claude Code + Codex
 贡献工具位于：
 
 ~~~text
-skills/lc-skill-sync/
+skills/lc-skill-sync-weiran/
 ├── SKILL.md
 ├── README.md
 ├── sync-map.conf
@@ -221,7 +221,7 @@ fe-workflow -> fe-workflow
 ### 检查本地映射
 
 ~~~bash
-bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh --check
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts/sync.sh --check
 ~~~
 
 当前 --check 比较运行仓库与编辑仓库当前工作区，不等同于检查远程 upstream/main。
@@ -238,7 +238,7 @@ git -C ~/project/project-agent/agent-skills diff upstream/main -- skills/<skill-
 只有明确决定公开贡献时才执行：
 
 ~~~bash
-bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh --pr
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts/sync.sh --pr
 ~~~
 
 脚本会基于 upstream/main 创建临时 worktree 和 contrib/skills-<时间戳> 分支，只提交映射表中的 Skill，推送到公开 origin 并创建 upstream PR，完成后清理临时 worktree。
@@ -253,7 +253,7 @@ bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.s
 - ~/.agents/skills/<name> 软链接。
 - ~/.codex/skills-manifest.md。
 - Skill 之间的依赖引用。
-- skills/lc-skill-sync/sync-map.conf。
+- skills/lc-skill-sync-weiran/sync-map.conf。
 - 本 README 和相关说明文档。
 
 运行范围本身不按 Skill 逐项维护：`lc-*`、`fe-*` 会自动匹配，`devops-workflow` 通过精确名称匹配。
@@ -268,7 +268,7 @@ bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.s
 - 在运行仓库 commit、push 或 rebase。
 - 向公开 origin 推送 skill-lingchuan。
 - 使用无范围的 git add . 或 git add -A 暂存个人 Skill。
-- 未审核内容就执行 lc-skill-sync --pr。
+- 未审核内容就执行 lc-skill-sync-weiran --pr。
 - 将凭据、日志、会话、缓存、.omc/state 或评测工作区加入 Skill。
 
 允许：

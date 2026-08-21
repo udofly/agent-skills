@@ -1,6 +1,6 @@
 ---
-name: lc-skill-sync
-description: 把凌川 Skill 运行仓库中的选定 Skill 单向转换并同步到公司 agent-skills 仓库，支持漂移检查、工作区同步和独立贡献 PR。当用户说“同步公司skill”“skill同步到公司”“同步到公司仓库”“发公司skill PR”或“公司skill落后了”时使用。
+name: lc-skill-sync-weiran
+description: 把凌川 Skill 运行仓库中的选定 Skill 单向转换并贡献到蔚然公司 agent-skills 仓库，支持漂移检查、工作区同步和独立贡献 PR。当用户说“同步蔚然skill”“同步公司skill”“skill同步到公司”“发公司skill PR”或“公司skill落后了”时使用。
 ---
 
 # Skill 同步到公司仓库
@@ -20,9 +20,9 @@ description: 把凌川 Skill 运行仓库中的选定 Skill 单向转换并同�
 ## 执行
 
 ```bash
-bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh --check
-bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh
-bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh --pr
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts/sync.sh --check
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts/sync.sh
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts/sync.sh --pr
 ```
 
 同步时的重写：frontmatter `name` 改为公司名；正文里映射表内的所有本地名同步替换（交叉引用不会指向不存在的名字）。

@@ -1,4 +1,4 @@
-# lc-skill-sync — 本地 skill 同步到公司仓库
+# lc-skill-sync-weiran — Skill 贡献到蔚然公司仓库
 
 把凌川 Skill 运行仓库中**选定的** Skill 单向同步到公司 agent-skills 仓库：
 复制目录（含 references/ 等附属文件）→ 按映射表同步或重命名 → 可选一键 PR。
@@ -18,13 +18,13 @@
 
 ```bash
 # 看看本地和公司库差在哪（不做任何修改）
-bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh --check
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts/sync.sh --check
 
 # 同步（默认模式：复制+重命名到公司仓库工作区，不提交）
-bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts/sync.sh
 
 # 全自动：建分支 → 提交 → 推送 fork → 向上游开 PR
-bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh --pr
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts/sync.sh --pr
 ```
 
 对 Claude 说 **"同步公司skill"** 等价于交互式执行上述流程（先 check 汇报，确认后同步）。
@@ -101,7 +101,7 @@ fe-workflow -> fe-workflow              # 一行一个映射：来源名 -> 公�
 ## 文件清单
 
 ```
-lc-skill-sync/
+lc-skill-sync-weiran/
 ├── SKILL.md            # Claude 触发用（"同步公司skill"）
 ├── README.md           # 本文件
 ├── sync-map.conf       # 目标仓库配置 + 映射白名单
