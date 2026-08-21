@@ -37,6 +37,32 @@ Claude Code 与 Codex 共用的本机 Skill 管理仓库。
 | Codex 入口 | ~/.agents/skills |
 | Codex 自有清单 | ~/.codex/skills-manifest.md |
 
+## 自动纳管规则
+
+运行 Skill 的选择规则只有一份：
+
+~~~text
+config/runtime-skill-scope.conf
+~~~
+
+当前内容：
+
+~~~text
+prefix=lc-
+prefix=fe-
+exact=devops-workflow
+~~~
+
+自动化只纳管 `skills/` 下包含根级 `SKILL.md`，并且满足下列任一条件的目录：
+
+- 目录名以 `lc-` 开头。
+- 目录名以 `fe-` 开头。
+- 目录名完全等于 `devops-workflow`。
+
+这不是逐个 Skill 白名单。以后新增任意 `lc-*` 或 `fe-*` Skill 都不需要修改配置；只有引入新的前缀体系，或增加新的无前缀特例时才更新该文件。
+
+`devops-workflow` 当前在 `~/.agents/skills` 仍有一份与编辑仓库不同的实体目录。在完成内容差异确认和备份前，不自动覆盖该目录。
+
 skill-lingchuan 只保存在本机，不推送到公开 origin。公开 Fork 只用于经过审核的 contrib/* 公司贡献分支。
 
 ## 为什么分离编辑和运行仓库
@@ -231,6 +257,8 @@ bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.s
 - skills/lc-skill-sync/sync-map.conf。
 - 本 README 和相关说明文档。
 
+运行范围本身不按 Skill 逐项维护：`lc-*`、`fe-*` 会自动匹配，`devops-workflow` 通过精确名称匹配。
+
 改名按“建立新名称、切换引用、删除旧名称”处理。完成后检查断链并重启 Claude Code 与 Codex。
 
 ## 安全规则
@@ -297,4 +325,3 @@ find ~/.agents/skills -maxdepth 1 -mindepth 1 -type l ! -exec test -e {} \; -pri
 - 跨电脑同步需要后续单独增加私有 remote。
 
 后续增加跨电脑同步时，仍保持“编辑仓库唯一可写、运行仓库只读、Claude 与 Codex 共用”的结构。
-
