@@ -6,6 +6,7 @@
 - 不直接修改 `~/project/project-agent/lingchuan-skill`、`~/.claude/skills` 或 `~/.agents/skills` 中的 Skill。
 - 新建或更新 Skill 必须使用 `skill-creator`。
 - 编辑仓库提交后，运行仓库只允许从 `editor/skill-lingchuan` fast-forward。
+- 本机发布统一使用 `lc-skill-sync-lingchuan`，由它维护运行仓库、双端软链接和自动生成的 Codex manifest。
 - 不向公开 `origin` 推送 `skill-lingchuan`。
 
 ## 运行 Skill 自动发现范围
@@ -28,3 +29,4 @@
 - 以后新增整个命名体系时增加一条 `prefix=<前缀>`。
 - 以后只新增一个无前缀特例时增加一条 `exact=<完整名称>`。
 - 不要为每个 `lc-*` 或 `fe-*` Skill 增加 `exact` 条目。
+- 不要把本文件的前缀或精确名称规则复制进同步 Skill；自动化始终读取 `config/runtime-skill-scope.conf`。

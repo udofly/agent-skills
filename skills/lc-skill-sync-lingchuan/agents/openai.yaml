@@ -1,0 +1,4 @@
+interface:
+  display_name: "同步凌川本机 Skill"
+  short_description: "将已提交的个人 Skill 安全同步到本机运行仓库与双端入口"
+  default_prompt: "使用 $lc-skill-sync-lingchuan 检查并同步本机 Skill 运行环境。"

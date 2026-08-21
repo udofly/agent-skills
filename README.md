@@ -77,7 +77,7 @@ skill-lingchuan 只保存在本机，不推送到公开 origin。公开 Fork 只
 
 ## 当前纳管 Skill
 
-共 19 个：
+共 20 个：
 
 ~~~text
 前端与页面
@@ -105,6 +105,7 @@ skill-lingchuan 只保存在本机，不推送到公开 origin。公开 Fork 只
   devops-workflow
   lc-checkpoint
   lc-doc-sync
+  lc-skill-sync-lingchuan
   lc-skill-sync-weiran
 ~~~
 
@@ -155,15 +156,15 @@ git commit -m "<提交说明>"
 git push origin skill-lingchuan
 ~~~
 
-### 2. 快进运行仓库
+### 2. 发布到本机运行环境
 
 ~~~bash
-git -C ~/project/project-agent/lingchuan-skill status --short --branch
-git -C ~/project/project-agent/lingchuan-skill fetch editor skill-lingchuan
-git -C ~/project/project-agent/lingchuan-skill merge --ff-only editor/skill-lingchuan
+python3 ~/project/project-agent/agent-skills/skills/lc-skill-sync-lingchuan/scripts/sync.py --sync
 ~~~
 
-更新成功后，Claude 与 Codex 会同时读取新内容，不需要再次复制。
+该脚本会完成运行仓库 `ff-only` 更新、Claude/Codex 双端软链接维护和 `~/.codex/skills-manifest.md` 自动生成。
+
+运行范围始终读取 `config/runtime-skill-scope.conf`，不在 Skill 内重复配置前缀或逐项名称。
 
 新增、删除、改名或修改 Skill 的 name/description 后，建议重新启动 Claude Code 与 Codex，刷新 Skill 清单缓存。
 
@@ -247,11 +248,14 @@ bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts
 
 ## 新增、删除与改名
 
-除编辑仓库中的 Skill 文件外，还要同步维护：
+提交编辑仓库中的 Skill 文件后，执行 `lc-skill-sync-lingchuan`。以下内容由脚本自动维护：
 
 - ~/.claude/skills/<name> 软链接。
 - ~/.agents/skills/<name> 软链接。
 - ~/.codex/skills-manifest.md。
+
+以下内容仍需按实际情况维护：
+
 - Skill 之间的依赖引用。
 - skills/lc-skill-sync-weiran/sync-map.conf。
 - 本 README 和相关说明文档。
@@ -275,19 +279,16 @@ bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts
 
 - 在 agent-skills/skill-lingchuan 修改并本地提交。
 - 在编辑仓库合并 upstream/main。
-- 运行仓库从 editor/skill-lingchuan fast-forward。
+- 通过 lc-skill-sync-lingchuan 让运行仓库从 editor/skill-lingchuan fast-forward，并维护本机入口。
 - 使用临时 contrib/* 分支贡献已审核 Skill。
 
 ## 状态检查
 
 ~~~bash
-git -C ~/project/project-agent/agent-skills status --short --branch
-git -C ~/project/project-agent/agent-skills log -1 --oneline
-git -C ~/project/project-agent/lingchuan-skill status --short --branch
-git -C ~/project/project-agent/lingchuan-skill log -1 --oneline
+python3 ~/project/project-agent/agent-skills/skills/lc-skill-sync-lingchuan/scripts/sync.py --check
 ~~~
 
-预期两个仓库都在 skill-lingchuan、工作区干净、HEAD 一致。
+该检查覆盖两个仓库的分支、工作区、HEAD、受管软链接和 Codex Skill 清单。
 
 检查断链：
 
