@@ -18,7 +18,7 @@ gh pr list --head "$(git branch --show-current)" --state merged
 
 **2.1 确定文档约定（从项目自己的规范 skill 读取，绝不硬编码某项目的路径）**：
 
-1. 按 SKILL.md「项目约定」解析顺序找到项目编码规范 skill（如 `fe-kejinshou-h5-vue`）
+1. 按 SKILL.md「项目约定」解析顺序找到项目编码规范 skill（如 `fe-kejinshou-h5-vue` / `lc-kejinshou-h5-vue`，前缀按环境）
 2. 读取其中的 **「文档维护约定」** 章节：文档根目录、结构、页面模板、命名规则、侧边栏文件、更新规则、校验命令
 3. 后续写入**严格按该约定执行**
 

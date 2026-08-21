@@ -20,9 +20,11 @@ description: 前端项目功能开发流水线总控。串联需求分析→技�
 ```
 docs/pipeline/{branch-name}/          ← 分支目录（分支名去 feature/ 前缀）
 ├── {pipeline-name-1}/                ← 流水线目录（一个分支可有多条）
-│   ├── progress.yaml                 ← 状态权威源（features 数组，管所有功能）
+│   ├── progress.yaml                 ← 状态权威源（features 数组 + tasks 清单）
 │   ├── spec-1-coupon-list.md         ← 需求+设计合一，每功能一份
 │   ├── spec-2-coupon-export.md
+│   ├── dev-tasks-1-coupon-list.md    ← 任务清单（每功能一份，与 spec 同编号；full 由 design 产出，lite 由 requirement 产出）
+│   ├── dev-tasks-2-coupon-export.md
 │   ├── verify-report.md              ← 汇总一份，按功能分章节
 │   ├── e2e-report.md
 │   └── start-report.md               ← 批量执行总结（--start 产出）
@@ -58,6 +60,9 @@ docs/pipeline/{branch-name}/          ← 分支目录（分支名去 feature/ �
 - `/fe-workflow api-sync [模块]` — 真实接口就绪后替换 mock
 - `/fe-workflow release` — 发布后文档收尾
 - `/fe-workflow pr` — CR 结论汇总 + 按功能 commit 引导 + PR 创建（仅在用户明确要求时执行 git 操作）
+- `/fe-workflow rework [--feat=<id|name>] [--to=<step>]` — 回退指定功能到某步骤重做（清除该步及之后的进度状态）
+- `/fe-workflow summary [--feat=<id|name>]` — 输出前端交付清单（路由/页面清单 + 消费接口清单 + 埋点清单）
+- `/fe-workflow followup [--feat=<id|name>] <新需求描述>` — 在已完成功能基础上追加新需求，自动继承已有路由/接口/store 上下文
 
 **独立步骤入口**（不依赖流水线，可对未走流水线的代码/页面直接执行）：
 
@@ -81,10 +86,10 @@ docs/pipeline/{branch-name}/          ← 分支目录（分支名去 feature/ �
 
 | 步骤 | 要点 | 权限 |
 |------|------|------|
-| 1 requirement | 结构化需求写入 spec，建议 full/lite 模式 | 写 spec |
-| 2 design | 设计+自审+跨功能文件冲突预检；审核通过置 `design_approved: true` | 写 spec，只设计不写码 |
-| 3 implement | **编码规范 skill 前置调用（阻断）**；完成必须回写 files_changed | 读写代码 |
-| 4 verify | Lint（白名单自动修复）→ Test（核心函数单测）→ **QA+CR（独立子代理，只读 diff+spec，只产问题清单不改码）**；零阻塞问题自动通过，有问题暂停等用户逐条确认后修复 | 见左 |
+| 1 requirement | 结构化需求写入 spec，建议 full/lite 模式；写 spec 前**澄清点收集**：阻塞性歧义（影响方向/流程/数据结构）批量问清，非阻塞性转未决项登记 | 写 spec |
+| 2 design | 设计+自审+跨功能文件冲突预检；设计含**未决项登记表**（待确认/TODO 集中成表、每条有处置）；自审后产出 **dev-tasks-{n}-{feat-name}.md**（X.Y 任务清单，含复杂度/工作范围/DoD，每功能一份）；审核通过置 `design_approved: true` | 写 spec + dev-tasks 文件，只设计不写码 |
+| 3 implement | **编码规范 skill 前置调用（阻断）**；**按本功能 dev-tasks 文件逐任务推进**：简单→DoD 通过即 DONE（跳过 CR），普通/复杂→DoD + 独立子代理 CR 门控（C 类三态裁决 + 独立修复子代理）；complex 任务编码前先产出 **mini-LLD** 并经确认；全部完成后回写 files_changed | 读写代码 |
+| 4 verify | Lint（白名单自动修复）→ Test（核心函数单测）→ **QA+CR（独立子代理，只读 diff+spec，只产问题清单不改码）**；零阻塞问题自动通过，有 C 类问题暂停等用户**逐条三态裁决（ACCEPTED/REJECTED/MODIFIED）并 `approve`** 后由**独立修复子代理**修复已采纳项；裁决为 MODIFIED 且涉及接口/store/emitter/路由时**同步回写 spec 设计漂移防护** | 见左 |
 | 5 e2e | 三种驱动模式（A spec / B 现有文档 / C 云效用例），失败自动修复后仍失败则暂停提示 | 写测试+截图 |
 
 **verify 内置 CR 的隔离规则**：QA+CR 环节必须派独立子代理（全新上下文），编码与审查不共享上下文，禁止同上下文自审；子代理返回后主流程必须读其产出清单 → 回写 progress.yaml → 输出摘要和下一步提示，不得静默结束。
@@ -106,10 +111,12 @@ auto_fix_rounds: 2          # --auto/--start 下 verify・e2e 失败自动修复
 - **目录规则（硬性）**：流水线一律两级结构 `docs/pipeline/{branch-name}/{pipeline-name}/`，禁止在 `docs/pipeline/` 一级直建
 - **编码规范前置（强制·阻断）**：implement 前必须通过 Skill tool 实际调用项目编码规范 skill，**调用返回前禁止编写任何业务代码**。解析顺序：config.yaml 的 `coding_standard_skill` > 项目 CLAUDE.md 声明 > 按项目特征自动匹配：
 
-| 项目类型 | 规范 skill |
+| 项目类型 | 规范 skill（语义名） |
 |---------|-----------|
-| 后台管理（如 backend-kejinshou） | `fe-backend-page`（组件 API 另见 `fe-kr36-ui-guide`） |
+| 后台管理（如 backend-kejinshou） | `backend-page`（组件 API 另见 `kr36-ui-guide`） |
 | 其他前端项目 | 在项目 CLAUDE.md 或 config.yaml 登记（推荐把规范 skill 放项目仓库 `.claude/skills/`，clone 即用）；未登记则提示用户补充，不得凭猜测编码 |
+
+  **前缀兼容**：同一规范 skill 在不同环境的前缀不同（公司仓库 `fe-*`、本地 `lc-*`、项目内可能无前缀）。自动匹配时以**语义名**在当前可用 skill 列表中定位（如 `backend-page` 可命中 `fe-backend-page` 或 `lc-backend-page`），唯一命中即调用；零命中或多个命中 → 提示用户在 config.yaml/CLAUDE.md 登记确切名称，不得凭空调用列表中不存在的 skill 名
 
 - **接口获取**：项目配置了 Apifox MCP 时优先取真实接口定义；否则走 mock 并在代码中标注，接口就绪后 `/fe-workflow api-sync` 替换
 - **验收基线**：Lint/Test 按项目 package.json scripts 实际存在的命令执行（缺失时降级或跳过并说明），不硬编码命令
@@ -122,7 +129,13 @@ auto_fix_rounds: 2          # --auto/--start 下 verify・e2e 失败自动修复
 - **写文档步骤（requirement/design）多功能可并行推进；写代码步骤（implement 及之后）同一时刻只允许一个功能**，冲突时提示先完成或标 blocked
 - **`--start` 只执行 `design_approved: true` 的功能**（未经审核的设计不得夜间自动编码），严格串行——一个功能完整跑完 implement→verify→e2e 再开始下一个；单功能失败标 `blocked` 记原因，继续下一个，不中断整批
 - **design 完成必须做跨功能文件冲突预检**：重叠文件标明执行顺序并记入 decisions
-- **verify 的 QA+CR 必须派独立子代理**（全新上下文只读），问题清单经用户逐条确认后才修复已采纳项；子代理返回 ≠ 流程推进（读产物 → 回写 → 提示下一步）
+- **implement 的 CR 门控按任务复杂度分流**：simple 任务 DoD 通过后直接 DONE（跳过 CR）；normal/complex 任务 DoD 后必须派独立子代理 CR 门控（全新上下文，只产 A/B/C 清单，C 类逐条三态裁决后由独立修复子代理修复）；complex 任务编码前必须产出 mini-LLD（四项必含，见 stage-3）并经确认，未确认不得编码
+- **verify 的 QA+CR 必须派独立子代理**（全新上下文只读），C 类问题经用户逐条三态裁决（ACCEPTED/REJECTED/MODIFIED）并显式 `approve` 后，已采纳项由**另一个全新上下文的修复子代理**执行修复，主流程负责复验与回写——审查、修复、编码三个上下文互相隔离；子代理返回 ≠ 流程推进（读产物 → 回写 → 提示下一步）
+- **人工确认只认显式确认词，绝不推断确认意图**：设计审核与 C 类裁决锁定只认 `approve`；complex 任务 mini-LLD 确认只认 `y` 或 `approve`。用户的讨论、补充要求、确认某个细节、甚至"没问题"，一律视为反馈——据此调整产出后重新等待确认（`--auto`/`--start` 的自动决策路径除外）
+- **未决项不许悬空**：设计中所有"待确认/TODO"必须登记进 spec「未决项登记」表且每条有处置方式（待定 / mock 占位 / 上线前确认），不得散落正文默默漏进编码——mock TODO 标记只覆盖接口未就绪，覆盖不了交互未定与字段语义待确认；lite 模式登记表位于「一、需求」末尾
+- **阻塞性歧义先问后写**：requirement 阶段发现影响需求方向/核心流程/数据结构的不明确点，必须在写 spec 前用 AskUserQuestion 一次性批量问清（≤4 个），不得自行推断（`--auto`/`--start` 不询问，转未决项登记并标注；歧义多到无法判断方向则标 blocked）
+- **任务清单每功能一份**（`dev-tasks-{n}-{feat-name}.md`，与 spec 同编号）：full 模式由 design 产出，lite 模式由 requirement 产出精简清单（通常 1 个任务）——implement 的逐任务推进对两种模式统一适用
+- **设计漂移防护**：CR 裁决为 MODIFIED 的修复若影响接口路径/Pinia store 结构/emitter 事件/路由参数/关键枚举，必须同步回写 spec「二、设计」对应章节，并在报告追加"设计漂移修订"摘要
 - **汇总报告按功能章节化更新**，不整份重写
 - **Preamble 每步执行前必须运行**：注入进度状态、历史 decisions、前序产出摘要（只取片段不读全文）、相关 Memory（若环境支持，最多 3 条）——细节见 `references/commands.md`
 - 每步完成暂停等待确认（requirement→design 连续执行、verify 零问题自动通过除外），交互格式统一 `y — 继续 / s — 跳过`；用户随时可说"跳过"或"回退到{步骤}"
@@ -142,6 +155,9 @@ auto_fix_rounds: 2          # --auto/--start 下 verify・e2e 失败自动修复
 | 接口同步 | `/fe-workflow api-sync` |
 | 发布后收尾 | `/fe-workflow release` |
 | CR 汇总 + PR | `/fe-workflow pr` |
+| 需求/设计变更后回退重做 | `/fe-workflow rework [--feat=N] [--to=design\|implement]` |
+| 输出交付清单（路由+接口+埋点） | `/fe-workflow summary` |
+| MVP 完成后追加迭代需求 | `/fe-workflow followup <新需求描述>` |
 | 独立验证当前分支改动 | `/fe-workflow verify` |
 | 独立 E2E（存量页面/云效用例） | `/fe-workflow e2e [doc-path] [--yunxiao <ID>]` |
 
@@ -160,3 +176,6 @@ auto_fix_rounds: 2          # --auto/--start 下 verify・e2e 失败自动修复
 | `/fe-workflow api-sync` | `references/commands/api-sync.md` |
 | `/fe-workflow release` | `references/commands/release.md` |
 | `/fe-workflow pr` | `references/commands/pr.md` |
+| `/fe-workflow rework` | `references/commands/rework.md` |
+| `/fe-workflow summary` | `references/commands/summary.md` |
+| `/fe-workflow followup` | `references/commands/followup.md` |

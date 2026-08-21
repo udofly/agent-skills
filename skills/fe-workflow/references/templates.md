@@ -19,6 +19,19 @@ features:
       implement: { status: pending, depends: [design] }
       verify: { status: pending, depends: [implement] }
       e2e: { status: pending, depends: [implement] }
+    tasks:                   # full 由 design 产出、lite 由 requirement 产出精简清单；implement 逐任务更新；空数组表示尚未产出任务清单
+      - id: "1.1"
+        name: "utils · 登录校验纯函数 + 单测"
+        complexity: simple   # simple|normal|complex（对应简单/普通/复杂）
+        scope: "src/utils/loginUtils.ts, test/loginUtils.test.ts"
+        status: pending      # pending|in-progress|done|blocked
+        skip_cr: true        # complexity=simple 时 true，normal/complex 时 false
+      - id: "1.2"
+        name: "demo · 登录页面组件 + 路由注册 + inline mock"
+        complexity: normal
+        scope: "src/views/demo/Login.vue, src/router/routerKey.ts, src/router/index.ts"
+        status: pending
+        skip_cr: false
     files_changed: []        # implement 完成后回写实际改动文件列表
   - id: 2
     name: coupon-export
@@ -140,6 +153,8 @@ shipped:
 {如有；代码位置引用格式 file_path:line_number}
 ```
 
+> **lite 模式补充**：lite 跳过 design（无「二、设计」章节），requirement 澄清点收集产生的非阻塞未决项直接以「未决项登记」表（格式见下方设计章节模板）追加在「一、需求」末尾，作为该功能唯一登记处。
+
 ### 设计章节模板（design 追加到 spec 末尾）
 
 ```markdown
@@ -176,6 +191,12 @@ shipped:
 ### 组件交互流程
 {只写需求部分"用户操作流程"未覆盖的实现细节，不复述业务流程}
 
+### 未决项登记
+{所有"待确认/TODO"集中成表，每条必须有处置方式；无未决项写"无"}
+| 编号 | 描述 | 影响 | 处置 |
+|------|------|------|------|
+| U1 | {待确认内容} | {影响的功能点/文件} | {待定 / mock 占位（标 TODO(api-sync)）/ 上线前确认} |
+
 ### 注意事项
 - {特殊逻辑 / 边界情况}
 
@@ -183,6 +204,70 @@ shipped:
 | 项目 | 原设计 | 修订后 | 原因 |
 |------|--------|--------|------|
 ```
+
+## dev-tasks-{n}-{feat-name}.md（任务清单，每功能一份）
+
+文件存放在 pipeline 目录下，与 progress.yaml 同级；**每个功能一份**，编号与 spec 一致（`spec-2-coupon-export.md` 对应 `dev-tasks-2-coupon-export.md`）——一条流水线多个功能时各自独立，互不覆盖。full 模式由 design 步骤产出；lite 模式（design 跳过）由 requirement 步骤产出精简清单（通常 1 个任务，复杂度按判定标尺评级）。
+
+```markdown
+# {feat-name} 任务清单
+
+> 由 design 步骤产出，implement 按任务逐一推进。
+> 复杂度：简单（文案/样式/常量/单文件小逻辑）→ 普通（单页面业务/新组件/既有页面加功能块）→ 复杂（新页面完整链路/支付资金/跨多 views 模块）
+
+## 任务总览
+
+| 任务 ID | 名称 | 复杂度 | 状态 |
+|---------|------|--------|------|
+| 1.1 | utils · 登录校验纯函数 + 单测 | 简单 | PENDING |
+| 1.2 | demo · 登录页面组件 + 路由注册 + inline mock | 普通 | PENDING |
+
+## 编码调度
+
+{串行（1.2 依赖 1.1 的 utils 导出，无可并行任务）}
+或
+{并行（1.1 和 1.2 改动文件无重叠，可并行实现，顺序提交）}
+
+## 任务详情
+
+### 1.1 {任务名称}（简单）
+
+**工作范围**
+- `src/utils/loginUtils.ts`
+- `test/loginUtils.test.ts`
+
+**DoD 检查项**
+- [ ] ESLint 0 error（改动文件，`--max-warnings 0`）
+- [ ] 单测全量通过（`npx vitest run`）
+- [ ] 功能主链路手动验证
+
+**状态**: PENDING
+
+---
+
+### 1.2 {任务名称}（普通）
+
+**工作范围**
+- `src/views/demo/Login.vue`（新增）
+- `src/router/routerKey.ts`（追加路由名）
+- `src/router/index.ts`（追加路由配置）
+
+**DoD 检查项**
+- [ ] ESLint 0 error（改动文件，`--max-warnings 0`）
+- [ ] vue-tsc 无新增报错
+- [ ] 功能主链路手动验证
+
+**CR 门控**: 完成 DoD 后派独立子代理扫描，C 类问题人工三态裁决（ACCEPTED/REJECTED/MODIFIED）后由独立修复子代理修复。
+
+**状态**: PENDING
+```
+
+**复杂任务附加要求**：complexity=complex 的任务，详情中须含「**实现方案（mini-LLD）**」小节，四项必含——①改动文件清单（路径+操作+一句话说明）②改动步骤序列（含依赖顺序）③关键签名（函数签名 / 组件 props·emits / store 字段）④测试点清单。由 implement 的 4.1 产出并经用户确认后才编码（见 stage-3-implement.md）。
+
+**更新规则**：
+- 产出时写入完整清单（progress.yaml tasks 数组 + 本功能 dev-tasks 文件同步）：full 模式在 design 步骤，lite 模式在 requirement 步骤
+- implement 每完成一个任务：dev-tasks 文件对应任务的「状态」改为 DONE/BLOCKED，progress.yaml tasks[].status 同步更新
+- 不合并整份重写，只 Edit 对应任务的状态行
 
 ## verify-report.md（汇总报告，按功能分章节）
 
@@ -222,7 +307,7 @@ shipped:
 #### 问题清单
 | # | 级别 | 问题 | 文件:行号 | 处理 |
 |---|------|------|----------|------|
-{级别：A 清理类（已自动修复）/ B 建议项（不阻塞）/ C 阻塞项（需确认后修复）}
+{级别：A 清理类（主流程自动修复）/ B 建议项（不阻塞）/ C 阻塞项（人工三态裁决）。C 类「处理」列回填裁决结果：ACCEPTED / REJECTED（附理由）/ MODIFIED（附说明），已采纳项修复后标「已修复」}
 
 #### 维度评分（各 /10）
 | 逻辑完整性 | 边界处理 | 安全性 | 性能 | 用户体验 | 变更影响 | 风格一致性 | 项目规范 |

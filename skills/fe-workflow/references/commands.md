@@ -64,7 +64,7 @@
 progress.yaml 已存在且未带新需求描述时自动执行（不需要 `--from`）：
 
 1. **读取进度**：确定每个功能每步 status
-2. **验证产出文件**（防进度文件失真）：requirement/design → 对应 spec 文件存在，且 design 需额外包含「二、设计」章节（两步共用一个文件，仅文件存在不够）；verify/e2e → 汇总报告中存在本功能章节；不存在 → 该步改回 `pending`
+2. **验证产出文件**（防进度文件失真）：requirement/design → 对应 spec 文件存在，且 design 需额外包含「二、设计」章节（两步共用一个文件，仅文件存在不够）；产出任务清单的步骤（full 的 design / lite 的 requirement）→ 本功能 `dev-tasks-{n}-{feat-name}.md` 存在；verify/e2e → 汇总报告中存在本功能章节；不存在 → 该步改回 `pending`
 3. **确定继续位置**：带 `--feat` → 定位该功能第一个 `pending` 且所有 depends 均为 done/skipped 的步骤；只有一个未完成功能 → 自动定位；多个 → 看板选择；用户显式 `--from` → 以用户指定为准（跳过自动检测）
 4. **看板格式**：
 
@@ -103,6 +103,7 @@ progress.yaml 已存在且未带新需求描述时自动执行（不需要 `--fr
 - 默认走 full 模式，除非用户显式 `--mode=lite`
 - 质量门控自动决策：verify 阶段 lint error 自动 `--fix`、测试失败自动修复（轮数按 config.yaml 的 `auto_fix_rounds`，默认 2）；e2e 失败自动修复同轮数，仍失败标 skipped 继续；设计自审问题自动修订，不暂停
 - 仍然生成 spec 等产出文档、仍然更新 progress.yaml（保证可追溯与断点恢复）
+- requirement 的澄清点收集不询问：阻塞性歧义也转未决项登记并标注「auto 模式未询问，建议人工复核」；歧义多到无法判断需求方向则标 `blocked`（原因记入 decisions），不硬猜
 - 前置检查失败不直接报错，提示并建议补充执行
 - 结束后输出简要总结：files_changed 列表 + 建议 commit message
 - 触发：`/fe-workflow --auto <需求描述>`，或用户说"全自动"、"自动跑"、"不用确认"
@@ -114,6 +115,9 @@ progress.yaml 已存在且未带新需求描述时自动执行（不需要 `--fr
 | `/fe-workflow api-sync [模块]` | `references/commands/api-sync.md` |
 | `/fe-workflow release [--feat=<id\|name>]` | `references/commands/release.md` |
 | `/fe-workflow pr` | `references/commands/pr.md` |
+| `/fe-workflow rework [--feat=<id\|name>] [--to=<step>]` | `references/commands/rework.md` |
+| `/fe-workflow summary [--feat=<id\|name>]` | `references/commands/summary.md` |
+| `/fe-workflow followup [--feat=<id\|name>] <需求描述>` | `references/commands/followup.md` |
 | `/fe-workflow verify` | `references/stages/stage-4-verify.md`（按其「独立调用」分支执行） |
 | `/fe-workflow e2e [doc-path] [--yunxiao <ID>]` | `references/stages/stage-5-e2e.md`（按其「独立调用」分支执行） |
 
