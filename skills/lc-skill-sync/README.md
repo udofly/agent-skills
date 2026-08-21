@@ -1,16 +1,16 @@
 # lc-skill-sync — 本地 skill 同步到公司仓库
 
-把 `~/.claude/skills` 下**选定的** `lc-*` skill 单向同步到公司 agent-skills 仓库：
+把凌川 Skill 运行仓库中**选定的** Skill 单向同步到公司 agent-skills 仓库：
 复制目录（含 references/ 等附属文件）→ 按映射表重命名（frontmatter `name` + 正文交叉引用）→ 可选一键 PR。
 
 ```
-本地 ~/.claude/skills/lc-xxx   ──单向──▶   公司仓库 skills/fe-xxx
-        （唯一源）                          （只读镜像，勿手改）
+运行仓库 lingchuan-skill/skills/lc-xxx ──单向──▶ 公司仓库 skills/fe-xxx
+        （稳定来源，只读）                            （贡献副本）
 ```
 
 ## 核心原则
 
-1. **本地是唯一源**：同步会覆盖公司侧同名目录的一切改动。评审意见、公司侧的修改，都应改回本地再同步，不要直接改公司副本。
+1. **编辑与运行分离**：只在 `agent-skills/skill-lingchuan` 修改，提交后 fast-forward 到 `lingchuan-skill`，同步脚本只读取运行仓库。
 2. **映射表是白名单**：只有 `sync-map.conf` 里列出的 skill 会被同步；映射表外的 skill 无论如何不会被复制、不会被 `git add`、不会进 PR。
 3. **默认不碰 git**：默认模式只把文件同步到公司仓库当前分支的工作区，提交和 PR 由你决定；`--pr` 才走全自动流程。
 
@@ -18,13 +18,13 @@
 
 ```bash
 # 看看本地和公司库差在哪（不做任何修改）
-bash ~/.claude/skills/lc-skill-sync/scripts/sync.sh --check
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh --check
 
 # 同步（默认模式：复制+重命名到公司仓库工作区，不提交）
-bash ~/.claude/skills/lc-skill-sync/scripts/sync.sh
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh
 
 # 全自动：建分支 → 提交 → 推送 fork → 向上游开 PR
-bash ~/.claude/skills/lc-skill-sync/scripts/sync.sh --pr
+bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync/scripts/sync.sh --pr
 ```
 
 对 Claude 说 **"同步公司skill"** 等价于交互式执行上述流程（先 check 汇报，确认后同步）。
@@ -32,6 +32,7 @@ bash ~/.claude/skills/lc-skill-sync/scripts/sync.sh --pr
 ## 配置：sync-map.conf
 
 ```
+SOURCE_ROOT=/Users/gaochunfa/project/project-agent/lingchuan-skill/skills
 TARGET_REPO=/Users/gaochunfa/project/project-agent/agent-skills   # 公司仓库本地路径
 TARGET_SUBDIR=skills            # skill 存放子目录
 UPSTREAM_REMOTE=upstream        # 上游 remote 名（weiran-tech/skills）
@@ -67,10 +68,10 @@ lc-backend-page -> fe-backend-page      # 一行一个映射：本地名 -> 公�
 ### `--pr`（全自动流程）
 
 1. 校验公司仓库工作区干净（不干净直接中止，不会替你 stash）
-2. `git fetch upstream` 后从 `upstream/main` 切出 `sync/skills-<时间戳>` 分支（保证 PR 干净、不带你 fork 上的其他改动）
+2. `git fetch upstream` 后，用临时 worktree 从 `upstream/main` 创建 `contrib/skills-<时间戳>` 分支
 3. 同步 + 只 `git add` 映射表内的目标目录
 4. commit → push 到 origin（你的 fork）→ `gh pr create` 向 `weiran-tech/skills` 开 PR
-5. 切回你原来的分支，打印 PR 链接
+5. 删除临时 worktree，编辑仓库和运行仓库始终不切分支
 
 ## 重命名到底改了什么
 
@@ -87,7 +88,7 @@ lc-backend-page -> fe-backend-page      # 一行一个映射：本地名 -> 公�
 ## 常见问题
 
 **Q: 公司评审要求改内容怎么办？**
-改**本地**的 skill，重新跑同步/`--pr`。直接改公司副本会在下次同步时被覆盖。
+在编辑仓库的 `skill-lingchuan` 修改并提交，更新运行仓库后重新同步。不要直接修改运行仓库或公司副本。
 
 **Q: `--pr` 报"工作区不干净"？**
 公司仓库有未提交改动。自己 commit 或 stash 后重跑。
@@ -95,18 +96,7 @@ lc-backend-page -> fe-backend-page      # 一行一个映射：本地名 -> 公�
 **Q: PR 创建失败但分支已推送？**
 手动开 PR：`https://github.com/weiran-tech/skills/compare/main...udofly:<分支名>`
 
-**Q: 想在每次本地 skill 提交后自动提醒漂移？**
-自行安装 post-commit 钩子（脚本不会替你装）：
-
-```bash
-cat > ~/.claude/skills/.git/hooks/post-commit <<'EOF'
-#!/bin/sh
-bash "$HOME/.claude/skills/lc-skill-sync/scripts/sync.sh" --check --quiet 2>/dev/null || true
-EOF
-chmod +x ~/.claude/skills/.git/hooks/post-commit
-```
-
-装好后每次 `git commit` 本地 skill 仓库，若映射表内 skill 有漂移会打印一行提醒；只提醒，绝不自动同步或发 PR。
+运行入口和运行仓库不安装提交钩子；需要检查漂移时显式运行 `--check`。
 
 ## 文件清单
 
