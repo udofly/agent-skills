@@ -61,8 +61,6 @@ exact=devops-workflow
 
 这不是逐个 Skill 白名单。以后新增任意 `lc-*` 或 `fe-*` Skill 都不需要修改配置；只有引入新的前缀体系，或增加新的无前缀特例时才更新该文件。
 
-`devops-workflow` 当前在 `~/.agents/skills` 仍有一份与编辑仓库不同的实体目录。在完成内容差异确认和备份前，不自动覆盖该目录。
-
 skill-lingchuan 只保存在本机，不推送到公开 origin。公开 Fork 只用于经过审核的 contrib/* 公司贡献分支。
 
 ## 为什么分离编辑和运行仓库
@@ -79,7 +77,7 @@ skill-lingchuan 只保存在本机，不推送到公开 origin。公开 Fork 只
 
 ## 当前纳管 Skill
 
-共 18 个：
+共 19 个：
 
 ~~~text
 前端与页面
@@ -104,6 +102,7 @@ skill-lingchuan 只保存在本机，不推送到公开 origin。公开 Fork 只
   lc-commit-impact-analysis
 
 流程与维护
+  devops-workflow
   lc-checkpoint
   lc-doc-sync
   lc-skill-sync
