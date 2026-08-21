@@ -1,6 +1,6 @@
 ---
 name: lc-skill-sync-lingchuan
-description: 将凌川个人 Skill 从编辑仓库安全发布到本机只读运行仓库，并按统一范围配置维护 Claude、Codex 软链接和 Codex Skill 清单。当用户说“同步凌川skill”“同步本机skill”“发布个人skill”“更新运行仓库”或“重建skill软链接”时使用；向蔚然公司仓库贡献时改用 lc-skill-sync-weiran。
+description: 将凌川个人 Skill 从编辑仓库安全发布到本机只读运行仓库，并按统一范围配置维护 Claude、Codex 软链接。当用户说“同步凌川skill”“同步本机skill”“发布个人skill”“更新运行仓库”或“重建skill软链接”时使用；向蔚然公司仓库贡献时改用 lc-skill-sync-weiran。
 ---
 
 # 同步凌川本机 Skill
@@ -47,8 +47,7 @@ python3 ~/project/project-agent/agent-skills/skills/lc-skill-sync-lingchuan/scri
 3. 从运行仓库重新读取 `config/runtime-skill-scope.conf`，发现所有应运行的 Skill。
 4. 对 `~/.claude/skills` 和 `~/.agents/skills` 建立并校验指向运行仓库的相对软链接。
 5. 只清理指向运行仓库、但已经不再匹配配置的旧受管软链接；不得删除实体目录或外部软链接。
-6. 根据各 Skill 的 `name` 与 `description` 自动生成 `~/.codex/skills-manifest.md`。
-7. 完成后重新检查仓库提交、软链接和清单一致性。
+6. 完成后重新检查仓库提交和软链接一致性。Codex 直接从 `~/.agents/skills` 读取各 Skill 的 `name` 与 `description`，不维护额外清单。
 
 ## 停止条件
 

@@ -8,7 +8,6 @@ import ast
 import os
 import subprocess
 import sys
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,7 +18,6 @@ RUNTIME_REPO = HOME / "project/project-agent/lingchuan-skill"
 BRANCH = "skill-lingchuan"
 SCOPE_RELATIVE_PATH = Path("config/runtime-skill-scope.conf")
 LINK_ROOTS = (HOME / ".claude/skills", HOME / ".agents/skills")
-MANIFEST = HOME / ".codex/skills-manifest.md"
 
 
 class SyncError(RuntimeError):
@@ -230,52 +228,6 @@ def reconcile_links(skills: list[Skill]) -> tuple[int, int]:
     return changed, len(stale_links)
 
 
-def markdown_escape(value: str) -> str:
-    return value.replace("|", "\\|").replace("\n", " ").strip()
-
-
-def render_manifest(skills: list[Skill]) -> str:
-    lines = [
-        "# 凌川自有 Skill 清单",
-        "",
-        "> 本文件由 `lc-skill-sync-lingchuan` 根据运行范围配置和各 Skill 的 frontmatter 自动生成，请勿手动编辑。",
-        ">",
-        "> 运行入口统一为 `~/.agents/skills/<name>/SKILL.md`；Skill 只能在 `~/project/project-agent/agent-skills` 的 `skill-lingchuan` 分支修改。",
-        "",
-        "| Skill | 触发关键词与适用场景 | Skill 路径 |",
-        "|---|---|---|",
-    ]
-    for skill in skills:
-        lines.append(
-            f"| {skill.name} | {markdown_escape(skill.description)} | "
-            f"~/.agents/skills/{skill.name}/SKILL.md |"
-        )
-    lines.extend(
-        [
-            "",
-            "## 维护规则",
-            "",
-            "- 新增、删除或改名 Skill 后，执行 `lc-skill-sync-lingchuan` 自动更新本文件。",
-            "- 每个受管目录必须具有根级 `SKILL.md`，且目录名与 frontmatter `name` 一致。",
-            "- 工具 Skill、Codex 系统 Skill、插件 Skill 和不匹配运行范围的仓库 Skill 不写入本文件。",
-            "- 不在运行入口或运行仓库中修改 Skill。",
-            "",
-        ]
-    )
-    return "\n".join(lines)
-
-
-def write_manifest(content: str) -> None:
-    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(
-        "w", encoding="utf-8", dir=MANIFEST.parent, delete=False
-    ) as temp_file:
-        temp_file.write(content)
-        temp_path = Path(temp_file.name)
-    temp_path.chmod(0o644)
-    temp_path.replace(MANIFEST)
-
-
 def preflight() -> None:
     require_repo(EDITOR_REPO, "编辑仓库")
     require_repo(RUNTIME_REPO, "运行仓库")
@@ -295,9 +247,6 @@ def check() -> None:
 
     skills, _, _ = discover_skills(RUNTIME_REPO)
     issues = collect_link_issues(skills)
-    expected_manifest = render_manifest(skills)
-    if not MANIFEST.is_file() or MANIFEST.read_text(encoding="utf-8") != expected_manifest:
-        issues.append(f"Codex Skill 清单需要更新：{MANIFEST}")
     if issues:
         raise SyncError("本机运行环境不一致：\n- " + "\n- ".join(issues))
 
@@ -316,7 +265,6 @@ def sync() -> None:
 
     skills, _, _ = discover_skills(RUNTIME_REPO)
     changed_links, removed_links = reconcile_links(skills)
-    write_manifest(render_manifest(skills))
     check()
 
     if before == after:

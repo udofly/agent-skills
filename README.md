@@ -35,7 +35,6 @@ Claude Code 与 Codex 共用的本机 Skill 管理仓库。
 | 公开 Fork | origin → udofly/agent-skills |
 | Claude 入口 | ~/.claude/skills |
 | Codex 入口 | ~/.agents/skills |
-| Codex 自有清单 | ~/.codex/skills-manifest.md |
 
 ## 自动纳管规则
 
@@ -162,7 +161,7 @@ git push origin skill-lingchuan
 python3 ~/project/project-agent/agent-skills/skills/lc-skill-sync-lingchuan/scripts/sync.py --sync
 ~~~
 
-该脚本会完成运行仓库 `ff-only` 更新、Claude/Codex 双端软链接维护和 `~/.codex/skills-manifest.md` 自动生成。
+该脚本会完成运行仓库 `ff-only` 更新和 Claude/Codex 双端软链接维护。Codex 原生从 `~/.agents/skills` 读取 Skill，不需要额外清单。
 
 运行范围始终读取 `config/runtime-skill-scope.conf`，不在 Skill 内重复配置前缀或逐项名称。
 
@@ -252,7 +251,6 @@ bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts
 
 - ~/.claude/skills/<name> 软链接。
 - ~/.agents/skills/<name> 软链接。
-- ~/.codex/skills-manifest.md。
 
 以下内容仍需按实际情况维护：
 
@@ -288,7 +286,7 @@ bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts
 python3 ~/project/project-agent/agent-skills/skills/lc-skill-sync-lingchuan/scripts/sync.py --check
 ~~~
 
-该检查覆盖两个仓库的分支、工作区、HEAD、受管软链接和 Codex Skill 清单。
+该检查覆盖两个仓库的分支、工作区、HEAD 和受管软链接。
 
 检查断链：
 

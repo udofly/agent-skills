@@ -6,7 +6,7 @@
 - 不直接修改 `~/project/project-agent/lingchuan-skill`、`~/.claude/skills` 或 `~/.agents/skills` 中的 Skill。
 - 新建或更新 Skill 必须使用 `skill-creator`。
 - 编辑仓库提交后，运行仓库只允许从 `editor/skill-lingchuan` fast-forward。
-- 本机发布统一使用 `lc-skill-sync-lingchuan`，由它维护运行仓库、双端软链接和自动生成的 Codex manifest。
+- 本机发布统一使用 `lc-skill-sync-lingchuan`，由它维护运行仓库和双端软链接。
 - 不向公开 `origin` 推送 `skill-lingchuan`。
 
 ## 运行 Skill 自动发现范围
@@ -19,7 +19,7 @@
 - `prefix=fe-`：纳管所有 `fe-*` Skill。
 - `exact=devops-workflow`：额外纳管名称完全等于 `devops-workflow` 的 Skill。
 
-候选目录必须位于 `skills/` 下，并包含根级 `SKILL.md`，否则不得建立运行链接或写入 manifest。
+候选目录必须位于 `skills/` 下，并包含根级 `SKILL.md`，否则不得建立运行链接。
 
 ## 命名维护
 
