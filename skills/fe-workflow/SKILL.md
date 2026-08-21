@@ -116,7 +116,7 @@ auto_fix_rounds: 2          # --auto/--start 下 verify・e2e 失败自动修复
 | 后台管理（如 backend-kejinshou） | `backend-page`（组件 API 另见 `kr36-ui-guide`） |
 | 其他前端项目 | 在项目 CLAUDE.md 或 config.yaml 登记（推荐把规范 skill 放项目仓库 `.claude/skills/`，clone 即用）；未登记则提示用户补充，不得凭猜测编码 |
 
-  **前缀兼容**：同一规范 skill 在不同环境的前缀不同（公司仓库 `fe-*`、本地 `lc-*`、项目内可能无前缀）。自动匹配时以**语义名**在当前可用 skill 列表中定位（如 `backend-page` 可命中 `fe-backend-page` 或 `lc-backend-page`），唯一命中即调用；零命中或多个命中 → 提示用户在 config.yaml/CLAUDE.md 登记确切名称，不得凭空调用列表中不存在的 skill 名
+  **名称匹配**：共享前端规范统一采用 `fe-*` 前缀，项目内规范可能无前缀。自动匹配时以**语义名**在当前可用 skill 列表中定位（如 `backend-page` 命中 `fe-backend-page`），唯一命中即调用；零命中或多个命中 → 提示用户在 config.yaml/CLAUDE.md 登记确切名称，不得凭空调用列表中不存在的 skill 名
 
 - **接口获取**：项目配置了 Apifox MCP 时优先取真实接口定义；否则走 mock 并在代码中标注，接口就绪后 `/fe-workflow api-sync` 替换
 - **验收基线**：Lint/Test 按项目 package.json scripts 实际存在的命令执行（缺失时降级或跳过并说明），不硬编码命令
