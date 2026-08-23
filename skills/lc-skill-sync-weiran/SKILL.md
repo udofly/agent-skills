@@ -5,7 +5,7 @@ description: 把凌川 Skill 运行仓库中的选定 Skill 单向转换并贡�
 
 # Skill 同步到公司仓库
 
-运行仓库 `~/project/project-agent/lingchuan-skill/skills` 是已提交、已验证的同步来源。Skill 的实际修改只能在编辑仓库 `~/project/project-agent/agent-skills` 的 `skill-lingchuan` 分支完成，再 fast-forward 到运行仓库。
+运行仓库 `~/project/project-agent/lingchuan-skill/skills` 是已提交、已验证的同步来源。Skill 的实际修改只能在编辑仓库 `~/project/project-agent/agent-skills` 的 `feature/lc-skill-local` 分支完成，再 fast-forward 到运行仓库。
 
 ## 配置
 
@@ -40,4 +40,4 @@ bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts
 - **⚠️ lc- 引用不在映射表中**：某个被同步的 skill 正文引用了未同步的本地 skill（如 `lc-doc-sync`）。公司库没有对应物，引用按原名保留。处理方式二选一：把被引用的 skill 也加入映射表，或在本地把该引用改成可选说明。
 - **工作区不干净**：编辑仓库有未提交改动时脚本中止。不要替用户 commit 或 stash。
 - **gh 未登录 / PR 创建失败**：分支此时已推送到 fork，把手动建 PR 的 compare 链接给用户：`https://github.com/<PR_REPO>/compare/main...<FORK_OWNER>:<分支名>`。
-- **PR 被评审要求修改**：回编辑仓库的 `skill-lingchuan` 修改并提交，更新运行仓库后重新同步；不要直接修改运行仓库。
+- **PR 被评审要求修改**：回编辑仓库的 `feature/lc-skill-local` 修改并提交，更新运行仓库后重新同步；不要直接修改运行仓库。

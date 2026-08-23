@@ -10,7 +10,7 @@
 
 ## 核心原则
 
-1. **编辑与运行分离**：只在 `agent-skills/skill-lingchuan` 修改，提交后 fast-forward 到 `lingchuan-skill`，同步脚本只读取运行仓库。
+1. **编辑与运行分离**：只在 `agent-skills/feature/lc-skill-local` 修改，提交后 fast-forward 到 `lingchuan-skill`，同步脚本只读取运行仓库。
 2. **映射表是白名单**：只有 `sync-map.conf` 里列出的 skill 会被同步；映射表外的 skill 无论如何不会被复制、不会被 `git add`、不会进 PR。
 3. **默认不碰 git**：默认模式只把文件同步到公司仓库当前分支的工作区，提交和 PR 由你决定；`--pr` 才走全自动流程。
 
@@ -88,7 +88,7 @@ fe-workflow -> fe-workflow              # 一行一个映射：来源名 -> 公�
 ## 常见问题
 
 **Q: 公司评审要求改内容怎么办？**
-在编辑仓库的 `skill-lingchuan` 修改并提交，更新运行仓库后重新同步。不要直接修改运行仓库或公司副本。
+在编辑仓库的 `feature/lc-skill-local` 修改并提交，更新运行仓库后重新同步。不要直接修改运行仓库或公司副本。
 
 **Q: `--pr` 报"工作区不干净"？**
 公司仓库有未提交改动。自己 commit 或 stash 后重跑。

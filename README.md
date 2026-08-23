@@ -11,14 +11,14 @@ Claude Code 与 Codex 共用的本机 Skill 管理仓库。
               │ upstream/main
               ▼
 编辑仓库 ~/project/project-agent/agent-skills
-└── skill-lingchuan
+└── feature/lc-skill-local
     └── 唯一可修改、提交、合并的位置
               │
               │ fetch editor
               │ merge --ff-only
               ▼
 运行仓库 ~/project/project-agent/lingchuan-skill
-└── skill-lingchuan
+└── feature/lc-skill-local
     └── 只读运行副本
               │
               ├── ~/.claude/skills/<name>
@@ -28,9 +28,9 @@ Claude Code 与 Codex 共用的本机 Skill 管理仓库。
 | 项目 | 当前配置 |
 |---|---|
 | 编辑仓库 | ~/project/project-agent/agent-skills |
-| 编辑分支 | skill-lingchuan |
+| 编辑分支 | feature/lc-skill-local |
 | 运行仓库 | ~/project/project-agent/lingchuan-skill |
-| 运行分支 | skill-lingchuan |
+| 运行分支 | feature/lc-skill-local |
 | 公司远程 | upstream → weiran-tech/skills |
 | 公开 Fork | origin → udofly/agent-skills |
 | Claude 入口 | ~/.claude/skills |
@@ -60,7 +60,7 @@ exact=devops-workflow
 
 这不是逐个 Skill 白名单。以后新增任意 `lc-*` 或 `fe-*` Skill 都不需要修改配置；只有引入新的前缀体系，或增加新的无前缀特例时才更新该文件。
 
-skill-lingchuan 只保存在本机，不推送到公开 origin。公开 Fork 只用于经过审核的 contrib/* 公司贡献分支。
+feature/lc-skill-local 只保存在本机，不推送到公开 origin。公开 Fork 只用于经过审核的 contrib/* 公司贡献分支。
 
 ## 为什么分离编辑和运行仓库
 
@@ -138,7 +138,7 @@ cd ~/project/project-agent/agent-skills
 git status --short --branch
 ~~~
 
-确认当前分支为 skill-lingchuan。
+确认当前分支为 feature/lc-skill-local。
 
 新建或更新 Skill 必须使用 skill-creator。提交时只暂存本次 Skill：
 
@@ -152,7 +152,7 @@ git commit -m "<提交说明>"
 禁止推送个人集成分支：
 
 ~~~bash
-git push origin skill-lingchuan
+git push origin feature/lc-skill-local
 ~~~
 
 ### 2. 发布到本机运行环境
@@ -183,7 +183,7 @@ git merge upstream/main
 规则：
 
 - 合并前工作区必须干净。
-- 使用 merge，不使用 rebase 重写 skill-lingchuan 历史。
+- 使用 merge，不使用 rebase 重写 feature/lc-skill-local 历史。
 - 冲突只在编辑仓库解决。
 - 合并并提交后，再快进运行仓库。
 - 运行仓库不直接合并 upstream。
@@ -191,9 +191,9 @@ git merge upstream/main
 ~~~text
 upstream/main
     ↓ fetch + merge
-agent-skills/skill-lingchuan
+agent-skills/feature/lc-skill-local
     ↓ merge --ff-only
-lingchuan-skill/skill-lingchuan
+lingchuan-skill/feature/lc-skill-local
     ↓
 Claude Code + Codex
 ~~~
@@ -268,16 +268,16 @@ bash ~/project/project-agent/lingchuan-skill/skills/lc-skill-sync-weiran/scripts
 
 - 直接修改 ~/.claude/skills、~/.agents/skills 或 lingchuan-skill 中的 Skill。
 - 在运行仓库 commit、push 或 rebase。
-- 向公开 origin 推送 skill-lingchuan。
+- 向公开 origin 推送 feature/lc-skill-local。
 - 使用无范围的 git add . 或 git add -A 暂存个人 Skill。
 - 未审核内容就执行 lc-skill-sync-weiran --pr。
 - 将凭据、日志、会话、缓存、.omc/state 或评测工作区加入 Skill。
 
 允许：
 
-- 在 agent-skills/skill-lingchuan 修改并本地提交。
+- 在 agent-skills/feature/lc-skill-local 修改并本地提交。
 - 在编辑仓库合并 upstream/main。
-- 通过 lc-skill-sync-lingchuan 让运行仓库从 editor/skill-lingchuan fast-forward，并维护本机入口。
+- 通过 lc-skill-sync-lingchuan 让运行仓库从 editor/feature/lc-skill-local fast-forward，并维护本机入口。
 - 使用临时 contrib/* 分支贡献已审核 Skill。
 
 ## 状态检查
@@ -317,7 +317,7 @@ find ~/.agents/skills -maxdepth 1 -mindepth 1 -type l ! -exec test -e {} \; -pri
 
 目前没有配置个人分支的私有远程：
 
-- skill-lingchuan 只保存在本机。
+- feature/lc-skill-local 只保存在本机。
 - 暂时不能自动同步到第二台电脑。
 - 公开 origin 不能作为个人 Skill 备份。
 - 跨电脑同步需要后续单独增加私有 remote。

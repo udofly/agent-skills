@@ -15,7 +15,7 @@ from pathlib import Path
 HOME = Path.home()
 EDITOR_REPO = HOME / "project/project-agent/agent-skills"
 RUNTIME_REPO = HOME / "project/project-agent/lingchuan-skill"
-BRANCH = "skill-lingchuan"
+BRANCH = "feature/lc-skill-local"
 SCOPE_RELATIVE_PATH = Path("config/runtime-skill-scope.conf")
 LINK_ROOTS = (HOME / ".claude/skills", HOME / ".agents/skills")
 

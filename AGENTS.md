@@ -2,12 +2,12 @@
 
 ## 编辑与运行边界
 
-- 唯一编辑位置是本仓库的 `skill-lingchuan` 分支。
+- 唯一编辑位置是本仓库的 `feature/lc-skill-local` 分支。
 - 不直接修改 `~/project/project-agent/lingchuan-skill`、`~/.claude/skills` 或 `~/.agents/skills` 中的 Skill。
 - 新建或更新 Skill 必须使用 `skill-creator`。
-- 编辑仓库提交后，运行仓库只允许从 `editor/skill-lingchuan` fast-forward。
+- 编辑仓库提交后，运行仓库只允许从 `editor/feature/lc-skill-local` fast-forward。
 - 本机发布统一使用 `lc-skill-sync-lingchuan`，由它维护运行仓库和双端软链接。
-- 不向公开 `origin` 推送 `skill-lingchuan`。
+- 不向公开 `origin` 推送 `feature/lc-skill-local`。
 
 ## 运行 Skill 自动发现范围
 

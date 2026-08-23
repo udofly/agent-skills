@@ -5,7 +5,7 @@ description: 将凌川个人 Skill 从编辑仓库安全发布到本机只读运
 
 # 同步凌川本机 Skill
 
-把编辑仓库 `~/project/project-agent/agent-skills` 中已经提交的 `skill-lingchuan` 分支，fast-forward 到运行仓库 `~/project/project-agent/lingchuan-skill`，再维护 Claude 与 Codex 的统一运行入口。
+把编辑仓库 `~/project/project-agent/agent-skills` 中已经提交的 `feature/lc-skill-local` 分支，fast-forward 到运行仓库 `~/project/project-agent/lingchuan-skill`，再维护 Claude 与 Codex 的统一运行入口。
 
 ## 唯一配置源
 
@@ -42,8 +42,8 @@ python3 ~/project/project-agent/agent-skills/skills/lc-skill-sync-lingchuan/scri
 
 `--sync` 必须完成以下工作：
 
-1. 确认编辑仓库和运行仓库都在 `skill-lingchuan` 分支且工作区干净。
-2. 运行仓库从本地 `editor/skill-lingchuan` 执行 `fetch` 和 `merge --ff-only`。
+1. 确认编辑仓库和运行仓库都在 `feature/lc-skill-local` 分支且工作区干净。
+2. 运行仓库从本地 `editor/feature/lc-skill-local` 执行 `fetch` 和 `merge --ff-only`。
 3. 从运行仓库重新读取 `config/runtime-skill-scope.conf`，发现所有应运行的 Skill。
 4. 对 `~/.claude/skills` 和 `~/.agents/skills` 建立并校验指向运行仓库的相对软链接。
 5. 只清理指向运行仓库、但已经不再匹配配置的旧受管软链接；不得删除实体目录或外部软链接。
@@ -54,7 +54,7 @@ python3 ~/project/project-agent/agent-skills/skills/lc-skill-sync-lingchuan/scri
 遇到以下任一情况立即停止并报告，不要自动修复：
 
 - 编辑仓库存在未提交内容。先由用户确认并提交，未提交内容不会发布。
-- 运行仓库存在未提交内容，或不是 `skill-lingchuan` 分支。
+- 运行仓库存在未提交内容，或不是 `feature/lc-skill-local` 分支。
 - 运行仓库无法 fast-forward，需要回编辑仓库处理历史。
 - 受管名称对应实体文件、实体目录或指向其他位置的软链接。
 - Skill 目录名与其 frontmatter `name` 不一致，或缺少单行 `description`。
