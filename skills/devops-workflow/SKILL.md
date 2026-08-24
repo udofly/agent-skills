@@ -13,6 +13,23 @@ description: 单体多模块项目的需求开发全流程编排。状态机驱�
 
 状态机驱动的流程 skill：5 个开发阶段串成统一入口，按 `progress.md` 的当前状态决定下一步调度什么 agent。本文件是**路由器 + 常驻安全规则**；各步骤的执行细节按需读取 `references/`（见末尾索引）。
 
+<!-- LC_FRONTEND_OVERLAY_START -->
+## LC frontend overlay Hook（本地前端适配接入点，公司文件唯一修改处）
+
+> 本 Hook 是本地对前端项目的适配接入点。**backend 未命中时本 Hook 无任何效果**，下方全文与 `references/` 按公司原流程逐字节执行。frontend 命中时的一切接线、领域替换、附加能力都在本地 `overrides/frontend/router.md` 内，公司 `references/*` 仅作治理骨架被复用、不改动。
+
+**每个子命令执行时，先于原 preflight（见「强制前置」节）判断是否命中 frontend overlay**，以下**任一条**命中即进入 router（都不命中才走公司原流程；router 解析后若判定为 backend，再委托公司原流程）：
+1. 显式 `--profile=<backend|frontend>`（**任意值都进 router**——含 `config --profile=backend`，公司原 config 不认识该扩展参数）；或
+2. **命令本身是前端专属入口**——`e2e`、`--start`、`--until`、`config --profile`——公司 `references/commands/index.md` 没有这些语法，必须由 router 接管；或
+3. 目标需求（活动上下文 **或显式传入的 `需求ID[#里程碑]`**）的 `progress.md` 已固化 `profile: frontend`；或
+4. 无目标需求、但项目默认 `{讨论根目录}.workflow-profile` = `frontend`；或
+5. `status`/`list` 无目标时，扫到**任一** frontend 需求的 progress → 进 router（以便展示 profile/agent-tier/degradation）；或
+6. `start` 时项目特征探测为 frontend（**仅 Vue / Nuxt，含"基于 Vite 的 Vue"；React/Svelte 即便用 Vite 也不自动命中**）。
+
+- **命中 Hook** → **先读 `overrides/frontend/router.md`**，由它解析最终 backend/frontend；frontend 由 router 负责 profile 固化、capability 降级、阶段接线、附加命令和 files_changed，backend 则委托公司原流程。**治理不变量（四门 / 三态裁决 / 编码·审查·修复隔离 / 防卡死 / rework）一律以公司 `references/` 为准，router 只叠加领域值与附加调度。**
+- **未命中** → 完全执行公司原 devops，不加载任何 frontend 文件。
+<!-- LC_FRONTEND_OVERLAY_END -->
+
 ## 总体流程
 
 ```
